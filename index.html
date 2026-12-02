@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<title>AI Account Command Center</title>
+<style>
+:root{--bg:#080d19;--panel:#101a2c;--panel2:#14213a;--line:#263854;--text:#edf4ff;--muted:#9aabc4;--blue:#4da3ff;--cyan:#57d7e8;--green:#42d392;--amber:#ffbf69;--red:#ff7485}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#122748 0%,var(--bg) 48%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:22px 18px 16px;position:sticky;top:0;background:#080d19eF;backdrop-filter:blur(16px);z-index:5;border-bottom:1px solid #263854}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#173c70,#1d8dd0);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 30px #1686d633}
+h1{font-size:16px;margin:0;letter-spacing:.04em}header small{color:var(--muted);font-size:10px;letter-spacing:.15em}
+main{max-width:850px;margin:auto;padding:16px 14px 90px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:12px 2px}
+h2{font-size:22px;margin:5px 2px 14px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:linear-gradient(145deg,#13213a,#0e1728);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 10px 30px #0002}
+.metric{font-size:27px;font-weight:750;margin-top:8px}.metric-label{font-size:12px;color:var(--muted)}.metric-icon{font-size:19px}
+.toolbar{display:flex;gap:8px;overflow:auto;padding:14px 0 10px}
+button,.tab{border:1px solid var(--line);background:#14233b;color:var(--text);border-radius:11px;padding:11px 13px;font-weight:650;font-size:13px;white-space:nowrap}
+button.primary{background:linear-gradient(100deg,#1769bb,#1689b9);border:0}button.danger{color:#ff9aa6;border-color:#78404a;background:#291923}button:active{transform:scale(.98)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:12px 0}.tab{background:transparent;color:var(--muted)}.tab.active{background:#18365a;color:#fff;border-color:#347cc1}
+.section{display:none}.section.active{display:block}
+label{display:block;font-size:12px;color:#b6c7dd;margin:12px 0 6px}
+input,select,textarea{width:100%;background:#091323;border:1px solid #2a405f;border-radius:10px;padding:12px;color:var(--text);font:inherit;outline:none}
+textarea{min-height:75px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.item{padding:13px 0;border-bottom:1px solid #263854}.item:last-child{border:0}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:start}.item strong{font-size:14px}.item p{font-size:12px;color:var(--muted);margin:6px 0}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#18375b;color:#8fc9ff;font-size:10px;font-weight:700}.pill.high{background:#4a2c24;color:#ffc58d}.pill.done{background:#153c32;color:#76e5b3}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.navhint{font-size:11px;color:var(--muted);margin:12px 2px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#080d19ed;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:6}
+footer span{font-size:11px;color:var(--muted)}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}main{padding-top:25px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⌘</div><div><h1>AI ACCOUNT COMMAND CENTER</h1><small>ENTERPRISE INTELLIGENCE · MVP 1.0</small></div></div></header>
+<main>
+<div class="eyebrow">Visão executiva</div><h2>Centro de comando</h2>
+<div class="grid">
+ <div class="card"><div class="metric-icon">🏢</div><div class="metric" id="mAccounts">0</div><div class="metric-label">Contas registadas</div></div>
+ <div class="card"><div class="metric-icon">🎯</div><div class="metric" id="mOpen">0</div><div class="metric-label">Oportunidades abertas</div></div>
+ <div class="card"><div class="metric-icon">📡</div><div class="metric" id="mSignals">0</div><div class="metric-label">Sinais identificados</div></div>
+ <div class="card"><div class="metric-icon">✅</div><div class="metric" id="mTasks">0</div><div class="metric-label">Próximas ações pendentes</div></div>
+</div>
+<div class="tabs">
+ <button class="tab active" data-tab="accounts">Contas</button><button class="tab" data-tab="opps">Oportunidades</button><button class="tab" data-tab="signals">Sinais</button><button class="tab" data-tab="tasks">Ações</button><button class="tab" data-tab="reports">Dados</button>
+</div>
+<section id="accounts" class="section active">
+ <div class="itemtop"><div><div class="eyebrow">Relacionamento</div><h2>Contas comerciais</h2></div><button class="primary" onclick="showForm('accountForm')">+ Nova conta</button></div>
+ <div id="accountList" class="card"></div>
+ <div id="accountForm" class="card" hidden><strong>Registar conta</strong>
+ <label>Nome da organização *</label><input id="aName" placeholder="Ex.: Empresa Atlântico">
+ <div class="formgrid"><div><label>Setor</label><input id="aSector" placeholder="Comércio"></div><div><label>País</label><input id="aCountry" placeholder="Guiné-Bissau"></div></div>
+ <label>Contacto principal</label><input id="aContact" placeholder="Nome / email / telefone">
+ <label>Responsável interno</label><input id="aOwner" placeholder="Nome do responsável">
+ <label>Notas</label><textarea id="aNotes" placeholder="Contexto, necessidades e objetivos"></textarea>
+ <div class="actions"><button class="primary" onclick="addAccount()">Guardar conta</button><button onclick="hideForm('accountForm')">Cancelar</button></div></div>
+</section>
+<section id="opps" class="section">
+ <div class="itemtop"><div><div class="eyebrow">Pipeline</div><h2>Oportunidades</h2></div><button class="primary" onclick="showForm('oppForm')">+ Nova</button></div>
+ <div id="oppList" class="card"></div>
+ <div id="oppForm" class="card" hidden><strong>Nova oportunidade</strong>
+ <label>Designação *</label><input id="oName" placeholder="Ex.: Fornecimento anual">
+ <label>Conta associada</label><select id="oAccount"></select>
+ <div class="formgrid"><div><label>Valor estimado</label><input id="oValue" type="number" min="0" placeholder="0"></div><div><label>Moeda</label><select id="oCurrency"><option>EUR</option><option>USD</option><option>XOF</option><option>FCFA</option></select></div></div>
+ <label>Etapa</label><select id="oStage"><option>Qualificação</option><option>Descoberta</option><option>Proposta</option><option>Negociação</option><option>Ganha</option><option>Perdida</option></select>
+ <label>Próximo passo</label><input id="oNext" placeholder="Ex.: Agendar reunião">
+ <div class="actions"><button class="primary" onclick="addOpp()">Guardar oportunidade</button><button onclick="hideForm('oppForm')">Cancelar</button></div></div>
+</section>
+<section id="signals" class="section">
+ <div class="itemtop"><div><div class="eyebrow">Inteligência comercial</div><h2>Sinais de mercado</h2></div><button class="primary" onclick="showForm('signalForm')">+ Registar sinal</button></div>
+ <div id="signalList" class="card"></div>
+ <div id="signalForm" class="card" hidden><strong>Novo sinal</strong>
+ <label>Descrição do sinal *</label><textarea id="sDesc" placeholder="Ex.: Cliente anunciou expansão / pediu orçamento"></textarea>
+ <label>Conta relacionada</label><select id="sAccount"></select>
+ <div class="formgrid"><div><label>Tipo</label><select id="sType"><option>Interesse</option><option>Pedido de proposta</option><option>Mudança estratégica</option><option>Risco</option><option>Concorrência</option><option>Outro</option></select></div><div><label>Prioridade</label><select id="sPriority"><option>Normal</option><option>Alta</option><option>Urgente</option></select></div></div>
+ <div class="actions"><button class="primary" onclick="addSignal()">Guardar sinal</button><button onclick="hideForm('signalForm')">Cancelar</button></div></div>
+</section>
+<section id="tasks" class="section">
+ <div class="itemtop"><div><div class="eyebrow">Execução</div><h2>Próximas ações</h2></div><button class="primary" onclick="showForm('taskForm')">+ Nova ação</button></div>
+ <div id="taskList" class="card"></div>
+ <div id="taskForm" class="card" hidden><strong>Criar ação</strong>
+ <label>Tarefa *</label><input id="tTitle" placeholder="Ex.: Enviar apresentação">
+ <label>Associar a conta</label><select id="tAccount"></select>
+ <div class="formgrid"><div><label>Prazo</label><input id="tDue" type="date"></div><div><label>Responsável</label><input id="tOwner" placeholder="Nome"></div></div>
+ <div class="actions"><button class="primary" onclick="addTask()">Guardar ação</button><button onclick="hideForm('taskForm')">Cancelar</button></div></div>
+</section>
+<section id="reports" class="section">
+ <div class="eyebrow">Administração</div><h2>Dados e portabilidade</h2>
+ <div class="card"><strong>Exportar / importar dados</strong><p class="muted">Faça cópias de segurança em JSON. O ficheiro exportado contém contas, oportunidades, sinais e tarefas.</p><div class="actions"><button class="primary" onclick="exportData()">Exportar cópia JSON</button><button onclick="document.getElementById('importFile').click()">Importar JSON</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div></div>
+ <div class="card" style="margin-top:12px"><strong>Recomendações automáticas</strong><p class="muted">As recomendações abaixo são geradas por regras locais, sem ligação a um modelo de IA externo.</p><div id="recommendations"></div></div>
+ <div class="card" style="margin-top:12px"><strong>Estado do sistema</strong><p class="muted">MVP 1.0 · armazenamento local neste dispositivo · sem sincronização multiutilizador.</p><button class="danger" onclick="resetData()">Apagar todos os dados locais</button></div>
+</section>
+<p class="navhint">Os dados ficam guardados neste navegador/dispositivo. Exporte uma cópia regularmente.</p>
+</main>
+<footer><span>AI ACCOUNT COMMAND CENTER · PRIVATE WORKSPACE · MVP 1.0</span></footer>
+<script>
+const KEY='aacc_enterprise_mvp_v1';
+let db=load();
+function blank(){return {accounts:[],opps:[],signals:[],tasks:[]}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showForm(id){document.getElementById(id).hidden=false;refreshSelects()}
+function hideForm(id){document.getElementById(id).hidden=true}
+function val(id){return document.getElementById(id).value.trim()}
+function addAccount(){if(!val('aName'))return alert('Indique o nome da organização.');db.accounts.push({id:id(),name:val('aName'),sector:val('aSector'),country:val('aCountry'),contact:val('aContact'),owner:val('aOwner'),notes:val('aNotes'),created:new Date().toISOString()});['aName','aSector','aCountry','aContact','aOwner','aNotes'].forEach(x=>document.getElementById(x).value='');hideForm('accountForm');save()}
+function addOpp(){if(!val('oName'))return alert('Indique a oportunidade.');db.opps.push({id:id(),name:val('oName'),account:val('oAccount'),value:Number(val('oValue')||0),currency:val('oCurrency'),stage:val('oStage'),next:val('oNext'),created:new Date().toISOString()});['oName','oValue','oNext'].forEach(x=>document.getElementById(x).value='');hideForm('oppForm');save()}
+function addSignal(){if(!val('sDesc'))return alert('Descreva o sinal.');db.signals.push({id:id(),desc:val('sDesc'),account:val('sAccount'),type:val('sType'),priority:val('sPriority'),created:new Date().toISOString()});document.getElementById('sDesc').value='';hideForm('signalForm');save()}
+function addTask(){if(!val('tTitle'))return alert('Indique a tarefa.');db.tasks.push({id:id(),title:val('tTitle'),account:val('tAccount'),due:val('tDue'),owner:val('tOwner'),done:false,created:new Date().toISOString()});document.getElementById('tTitle').value='';hideForm('taskForm');save()}
+function nameOf(id){return db.accounts.find(a=>a.id===id)?.name||'Sem conta associada'}
+function refreshSelects(){['oAccount','sAccount','tAccount'].forEach(k=>{let el=document.getElementById(k),old=el.value;el.innerHTML='<option value="">— Selecionar conta —</option>'+db.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');el.value=old})}
+function del(arr,id){if(confirm('Eliminar este registo?')){db[arr]=db[arr].filter(x=>x.id!==id);save()}}
+function renderList(id,items,fn,empty){document.getElementById(id).innerHTML=items.length?items.map(fn).join(''):`<div class="empty">${empty}</div>`}
+function render(){
+ document.getElementById('mAccounts').textContent=db.accounts.length;
+ document.getElementById('mOpen').textContent=db.opps.filter(o=>!['Ganha','Perdida'].includes(o.stage)).length;
+ document.getElementById('mSignals').textContent=db.signals.length;
+ document.getElementById('mTasks').textContent=db.tasks.filter(t=>!t.done).length;
+ refreshSelects();
+ renderList('accountList',db.accounts,a=>`<div class="item"><div class="itemtop"><strong>${esc(a.name)}</strong><button class="danger" onclick="del('accounts','${a.id}')">Eliminar</button></div><p>${esc([a.sector,a.country].filter(Boolean).join(' · ')||'Setor/país não indicado')}</p><p>Contacto: ${esc(a.contact||'—')} · Responsável: ${esc(a.owner||'—')}</p>${a.notes?`<p>${esc(a.notes)}</p>`:''}</div>`,'Ainda não existem contas. Registe a primeira organização.');
+ renderList('oppList',db.opps,o=>`<div class="item"><div class="itemtop"><strong>${esc(o.name)}</strong><span class="pill ${o.stage==='Ganha'?'done':''}">${esc(o.stage)}</span></div><p>${esc(nameOf(o.account))} · ${Number(o.value).toLocaleString('pt-PT')} ${esc(o.currency)}</p><p>Próximo passo: ${esc(o.next||'A definir')}</p><div class="actions"><button onclick="advanceOpp('${o.id}')">Atualizar etapa</button><button class="danger" onclick="del('opps','${o.id}')">Eliminar</button></div></div>`,'Ainda não existem oportunidades.');
+ renderList('signalList',db.signals.slice().reverse(),s=>`<div class="item"><div class="itemtop"><strong>${esc(s.type)} · ${esc(nameOf(s.account))}</strong><span class="pill ${s.priority==='Urgente'?'high':''}">${esc(s.priority)}</span></div><p>${esc(s.desc)}</p><p>${new Date(s.created).toLocaleString('pt-PT')}</p><button class="danger" onclick="del('signals','${s.id}')">Eliminar</button></div>`,'Ainda não existem sinais comerciais.');
+ renderList('taskList',db.tasks.slice().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),t=>`<div class="item"><div class="itemtop"><strong>${esc(t.title)}</strong><span class="pill ${t.done?'done':''}">${t.done?'Concluída':'Pendente'}</span></div><p>${esc(nameOf(t.account))} · Prazo: ${esc(t.due||'Não definido')} · ${esc(t.owner||'Sem responsável')}</p><div class="actions"><button onclick="toggleTask('${t.id}')">${t.done?'Reabrir':'Concluir'}</button><button class="danger" onclick="del('tasks','${t.id}')">Eliminar</button></div></div>`,'Não existem ações pendentes.');
+ const rec=[];
+ db.signals.filter(s=>s.priority==='Urgente'||s.priority==='Alta').forEach(s=>rec.push(`Prioridade ${s.priority.toLowerCase()}: acompanhar sinal em ${nameOf(s.account)} — ${s.desc}`));
+ db.opps.filter(o=>!o.next&&!['Ganha','Perdida'].includes(o.stage)).forEach(o=>rec.push(`Definir próximo passo para "${o.name}".`));
+ db.tasks.filter(t=>!t.done&&t.due&&t.due<new Date().toISOString().slice(0,10)).forEach(t=>rec.push(`Ação em atraso: "${t.title}". Rever prazo e responsável.`));
+ document.getElementById('recommendations').innerHTML=rec.length?'<ul>'+rec.map(x=>`<li style="margin:9px 0;color:#c8d7eb">${esc(x)}</li>`).join('')+'</ul>':'<p class="muted">Sem alertas gerados. Registe contas, sinais e oportunidades para ativar recomendações.</p>';
+}
+function advanceOpp(id){let o=db.opps.find(x=>x.id===id);let stages=['Qualificação','Descoberta','Proposta','Negociação','Ganha','Perdida'];let next=prompt('Nova etapa: '+stages.join(' / '),o.stage);if(next&&stages.includes(next)){o.stage=next;save()}}
+function toggleTask(id){let t=db.tasks.find(x=>x.id===id);t.done=!t.done;save()}
+function exportData(){let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),data:db},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aacc-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);let d=x.data||x;if(!Array.isArray(d.accounts)||!Array.isArray(d.opps)||!Array.isArray(d.signals)||!Array.isArray(d.tasks))throw Error();if(confirm('A importação substituirá os dados atuais. Continuar?')){db=d;save();alert('Dados importados.')}}catch(err){alert('Ficheiro inválido ou incompatível.')}};r.readAsText(f);e.target.value=''}
+function resetData(){if(confirm('Tem a certeza? Esta ação apaga os dados guardados neste navegador. Exporte uma cópia antes.')){db=blank();save()}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+render();
+</script>
+</body></html>
